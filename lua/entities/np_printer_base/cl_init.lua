@@ -56,11 +56,9 @@ function ENT:Draw()
     elseif self:GetMoney() >= NovaPrinters.Capacity(self) then status, statusCol = "ХРАНИЛИЩЕ ПОЛНО", Color(190, 158, 82)
     elseif self:GetCoolant() <= 0 then status, statusCol = "ПЕРЕГРЕВ!", Color(190, 92, 86) end
 
-    -- Анимируем видимый prop_physics, а не SENT-контроллер без физики.
-    local body = self:GetParent()
-    if IsValid(body) then
-        self:Animate(body, status == "ПЕЧАТАЕТ" or status == "ПЕРЕГРЕВ!")
-    end
+    -- SENT сам владеет VPhysics и одновременно является видимой моделью.
+    self:Animate(self, status == "ПЕЧАТАЕТ" or status == "ПЕРЕГРЕВ!")
+    self:DrawModel()
 
     if LocalPlayer():GetPos():DistToSqr(self:GetPos()) > 500 ^ 2 then return end
 
