@@ -48,8 +48,8 @@ function ENT:Initialize()
     body.NPPrinterController = self
     self.NPPhysicsBody = body
 
-    -- Скрытый prop отвечает за столкновения; видимый SENT следует за ним.
-    body:SetNoDraw(true)
+    -- Физический prop одновременно является видимой моделью и объектом захвата.
+    -- SENT-контроллер остаётся дочерним объектом для логики и 3D2D-интерфейса.
     self:SetSkin(skin)
     self:SetParent(body)
     self:SetLocalPos(vector_origin)
