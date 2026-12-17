@@ -50,9 +50,9 @@ function ENT:Draw()
     local cfg = NovaPrinters.Config
     local status, statusCol = "ПЕЧАТАЕТ", Color(92, 176, 122)
     if self:GetPaper() < cfg.PaperUse then status, statusCol = "НЕТ БУМАГИ", Color(190, 92, 86)
-    elseif self:GetInk() < cfg.InkUse then status, statusCol = "НЕТ КРАСКИ", Color(255, 90, 90)
+    elseif self:GetInk() < cfg.InkUse then status, statusCol = "НЕТ КРАСКИ", Color(190, 92, 86)
     elseif self:GetMoney() >= NovaPrinters.Capacity(self) then status, statusCol = "ХРАНИЛИЩЕ ПОЛНО", Color(190, 158, 82)
-    elseif self:GetCoolant() <= 0 then status, statusCol = "ПЕРЕГРЕВ!", Color(255, 90, 90) end
+    elseif self:GetCoolant() <= 0 then status, statusCol = "ПЕРЕГРЕВ!", Color(190, 92, 86) end
 
     self:Animate(status == "ПЕЧАТАЕТ" or status == "ПЕРЕГРЕВ!")
     self:DrawModel()
@@ -71,14 +71,14 @@ function ENT:Draw()
         if boot < 1 then
             draw.SimpleText("NOVA OS", "NP3D_Big", 200, 30, accent, TEXT_ALIGN_CENTER)
             draw.SimpleText(BOOT_LINES[math.Clamp(math.floor(boot * 4) + 1, 1, 4)], "NP3D_Mid", 200, 108, color_white, TEXT_ALIGN_CENTER)
-            draw.RoundedBox(4, 40, 160, 320, 14, Color(35, 40, 52))
+            draw.RoundedBox(4, 40, 160, 320, 14, Color(38, 40, 46))
             draw.RoundedBox(4, 40, 160, 320 * math.Clamp(boot, 0, 1), 14, accent)
             cam.End3D2D()
             return
         end
 
         draw.SimpleText(tier.name, "NP3D_Mid", 14, 10, accent)
-        draw.SimpleText(IsValid(owner) and owner:Nick() or "—", "NP3D_Small", 386, 14, Color(150, 160, 175), TEXT_ALIGN_RIGHT)
+        draw.SimpleText(IsValid(owner) and owner:Nick() or "—", "NP3D_Small", 386, 14, Color(137, 143, 153), TEXT_ALIGN_RIGHT)
         draw.SimpleText(DarkRP.formatMoney(self:GetMoney()), "NP3D_Big", 200, 38, color_white, TEXT_ALIGN_CENTER)
         draw.SimpleText(status, "NP3D_Small", 200, 106, statusCol, TEXT_ALIGN_CENTER)
         bar(14, 136, 114, "Бумага",  self:GetPaper(),   Color(230, 230, 220))
