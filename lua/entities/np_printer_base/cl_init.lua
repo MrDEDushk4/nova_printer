@@ -9,7 +9,9 @@ function ENT:Initialize()
 end
 
 -- Кадр анимации считаем на клиенте: "init" после спавна, затем "print" или "idle"
-function ENT:Animate(working)
+function ENT:Animate(target, working)
+    if not IsValid(target) then return end
+
     local age = CurTime() - self:GetBootTime()
     local name = "idle"
 
@@ -22,17 +24,17 @@ function ENT:Animate(working)
     -- Не перезапускаем последовательность каждый кадр: модель должна
     -- проигрывать штатную анимацию непрерывно, а не дёргаться в первом кадре.
     if self.NPActiveSequence ~= name then
-        local sequence = self:LookupSequence(name)
+        local sequence = target:LookupSequence(name)
         if sequence and sequence >= 0 then
             self.NPActiveSequence = name
-            self:ResetSequence(sequence)
-            self:SetPlaybackRate(1)
-            self:SetCycle(0)
+            target:ResetSequence(sequence)
+            target:SetPlaybackRate(1)
+            target:SetCycle(0)
         end
     end
 
-    self:FrameAdvance(FrameTime())
-    self:InvalidateBoneCache()
+    target:FrameAdvance(FrameTime())
+    target:InvalidateBoneCache()
 end
 
 local BOOT_LINES = { "Проверка системы...", "Подача охлаждения...", "Заправка краски...", "Запуск печати..." }
@@ -54,8 +56,11 @@ function ENT:Draw()
     elseif self:GetMoney() >= NovaPrinters.Capacity(self) then status, statusCol = "ХРАНИЛИЩЕ ПОЛНО", Color(190, 158, 82)
     elseif self:GetCoolant() <= 0 then status, statusCol = "ПЕРЕГРЕВ!", Color(190, 92, 86) end
 
-    self:Animate(status == "ПЕЧАТАЕТ" or status == "ПЕРЕГРЕВ!")
-    self:DrawModel()
+    -- Анимируем видимый prop_physics, а не SENT-контроллер без физики.
+    local body = self:GetParent()
+    if IsValid(body) then
+        self:Animate(body, status == "ПЕЧАТАЕТ" or status == "ПЕРЕГРЕВ!")
+    end
 
     if LocalPlayer():GetPos():DistToSqr(self:GetPos()) > 500 ^ 2 then return end
 
