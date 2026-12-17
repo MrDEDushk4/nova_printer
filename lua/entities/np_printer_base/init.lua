@@ -8,57 +8,31 @@ function ENT:Initialize()
     local tier = NovaPrinters.Tier(self:GetClass())
     if not tier then self:Remove() return end
 
-    local pos, ang = self:GetPos(), self:GetAngles()
     local skin = 0
-    for i, t in ipairs(NovaPrinters.Config.Tiers) do
-        if t.class == self:GetClass() then skin = i - 1 break end
+    for index, data in ipairs(NovaPrinters.Config.Tiers) do
+        if data.class == self:GetClass() then
+            skin = index - 1
+            break
+        end
     end
 
-    -- SENT остаётся контроллером, а физика принадлежит настоящему prop_physics.
+    -- Сам SENT является физическим объектом: без отдельного prop_physics.
     self:SetModel("models/nova/printer.mdl")
-    self:SetMoveType(MOVETYPE_NONE)
-    self:SetSolid(SOLID_NONE)
+    self:SetSkin(skin)
+    self:PhysicsInit(SOLID_VPHYSICS)
+    self:SetMoveType(MOVETYPE_VPHYSICS)
+    self:SetSolid(SOLID_VPHYSICS)
     self:SetUseType(SIMPLE_USE)
 
-    local body = ents.Create("prop_physics")
-    if not IsValid(body) then
-        ErrorNoHalt("[NOVA Printers] Не удалось создать prop_physics!\n")
-        self:Remove()
-        return
-    end
-
-    body:SetModel("models/nova/printer.mdl")
-    body:SetPos(pos)
-    body:SetAngles(ang)
-    body:SetSkin(skin)
-    body:Spawn()
-    body:Activate()
-
-    local phys = body:GetPhysicsObject()
+    local phys = self:GetPhysicsObject()
     if not IsValid(phys) then
-        ErrorNoHalt("[NOVA Printers] У printer.mdl нет рабочего PhysicsObject!\n")
-        body:Remove()
+        ErrorNoHalt("[NOVA Printers] У models/nova/printer.mdl нет VPhysics-коллизии!\\n")
         self:Remove()
         return
     end
 
     phys:SetMass(40)
     phys:Wake()
-    body:SetUseType(SIMPLE_USE)
-    body.NPPrinterController = self
-    self.NPPhysicsBody = body
-
-    -- Физический prop одновременно является видимой моделью и объектом захвата.
-    -- SENT-контроллер остаётся дочерним объектом для логики и 3D2D-интерфейса.
-    self:SetSkin(skin)
-    self:SetParent(body)
-    self:SetLocalPos(vector_origin)
-    self:SetLocalAngles(angle_zero)
-
-    body:AddCallback("PhysicsCollide", function(ent, data)
-        local controller = ent.NPPrinterController
-        if IsValid(controller) then controller:PhysicsCollide(data) end
-    end)
 
     self:SetMaxHealth(tier.health)
     self:SetHealth(tier.health)
@@ -69,31 +43,6 @@ function ENT:Initialize()
     self:SetBootTime(CurTime())
     self:EmitSound("ambient/machines/thumper_startup1.wav", 65)
     self.NextPrint = CurTime() + self.BootDuration + NovaPrinters.Config.Interval
-end
-
-hook.Add("PlayerUse", "NovaPrinters_PhysicsBodyUse", function(ply, ent)
-    if not IsValid(ent) then return end
-    local controller = ent.NPPrinterController
-    if IsValid(controller) then
-        controller:Use(ply)
-        return false
-    end
-end)
-
-hook.Add("EntityTakeDamage", "NovaPrinters_PhysicsBodyDamage", function(ent, dmg)
-    if not IsValid(ent) then return end
-    local controller = ent.NPPrinterController
-    if not IsValid(controller) then return end
-    controller:OnTakeDamage(dmg)
-    dmg:SetDamage(0)
-end)
-
-function ENT:OnRemove()
-    local body = self.NPPhysicsBody
-    if IsValid(body) then
-        body.NPPrinterController = nil
-        body:Remove()
-    end
 end
 
 function ENT:Use(ply)
