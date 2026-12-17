@@ -15,11 +15,11 @@ NovaPrinters.Config = {
 
     Tiers = {
         { class = "np_printer_basic", name = "Принтер NOVA-1", cmd = "buynova1", price = 5000,  max = 2,
-          income = 150, capacity = 5000,  health = 150, color = { 225, 35, 45 } },
+          income = 150, capacity = 5000,  health = 150, color = { 174, 54, 60 } },
         { class = "np_printer_pro",   name = "Принтер NOVA-X", cmd = "buynovax", price = 15000, max = 2,
-          income = 400, capacity = 15000, health = 200, color = { 170, 28, 60 } },
+          income = 400, capacity = 15000, health = 200, color = { 145, 52, 72 } },
         { class = "np_printer_elite", name = "Принтер NOVA-Ω", cmd = "buynovao", price = 40000, max = 1,
-          income = 950, capacity = 40000, health = 300, color = { 255, 60, 60 } },
+          income = 950, capacity = 40000, health = 300, color = { 188, 72, 66 } },
     },
 
     Supplies = {
