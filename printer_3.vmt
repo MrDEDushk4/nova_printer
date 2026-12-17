@@ -1,0 +1,10 @@
+"VertexLitGeneric"
+{
+    "$basetexture" "models/nova/printer_3"
+    "$bumpmap" "models/nova/flat_normal"
+    "$selfillum" "1"
+    "$phong" "1"
+    "$phongexponent" "24"
+    "$phongboost" "0.7"
+    "$phongfresnelranges" "[0.3 0.6 1]"
+}
