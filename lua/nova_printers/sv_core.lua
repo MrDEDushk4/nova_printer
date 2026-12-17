@@ -79,12 +79,31 @@ net.Receive("np_action", function(_, ply)
     if actions[id] then actions[id](ply, ent) end
 end)
 
--- Защита "Анкер": чужие не могут двигать принтер
-local function lockedFor(ply, ent)
-    return IsValid(ent) and ent.IsNovaPrinter and ent:GetProtect() >= 2 and ply ~= ent:Getowning_ent()
+-- У физического prop_physics есть ссылка на SENT-контроллер.
+-- Оба объекта считаются одним принтером для всех оружейных хуков.
+local function getPrinter(ent)
+    if not IsValid(ent) then return nil end
+    if ent.IsNovaPrinter then return ent end
+    local controller = ent.NPPrinterController
+    if IsValid(controller) and controller.IsNovaPrinter then return controller end
 end
 
-for _, name in ipairs({ "PhysgunPickup", "GravGunPickupAllowed", "GravGunPunt" }) do
+-- Принтер разрешено поднимать только Gravity Gun.
+hook.Add("PhysgunPickup", "NovaPrinters_WeaponRestriction", function(ply, ent)
+    if IsValid(getPrinter(ent)) then return false end
+end)
+
+hook.Add("GravGunPickupAllowed", "NovaPrinters_WeaponRestriction", function(ply, ent)
+    if IsValid(getPrinter(ent)) then return true end
+end)
+
+-- Защита "Анкер": чужие не могут двигать принтер даже гравипушкой.
+local function lockedFor(ply, ent)
+    local printer = getPrinter(ent)
+    return IsValid(printer) and printer:GetProtect() >= 2 and ply ~= printer:Getowning_ent()
+end
+
+for _, name in ipairs({ "GravGunPickupAllowed", "GravGunPunt" }) do
     hook.Add(name, "NovaPrinters_Anchor", function(ply, ent)
         if lockedFor(ply, ent) then return false end
     end)
