@@ -79,29 +79,23 @@ net.Receive("np_action", function(_, ply)
     if actions[id] then actions[id](ply, ent) end
 end)
 
--- У физического prop_physics есть ссылка на SENT-контроллер.
--- Оба объекта считаются одним принтером для всех оружейных хуков.
-local function getPrinter(ent)
-    if not IsValid(ent) then return nil end
-    if ent.IsNovaPrinter then return ent end
-    local controller = ent.NPPrinterController
-    if IsValid(controller) and controller.IsNovaPrinter then return controller end
+-- SENT-принтер сам является физическим объектом.
+local function isPrinter(ent)
+    return IsValid(ent) and ent.IsNovaPrinter == true
 end
 
--- Принтер разрешено поднимать только Gravity Gun.
+-- Физган запрещён.
 hook.Add("PhysgunPickup", "NovaPrinters_WeaponRestriction", function(ply, ent)
-    if IsValid(getPrinter(ent)) then return false end
+    if isPrinter(ent) then return false end
 end)
 
--- Защита "Анкер": чужие не могут двигать принтер даже гравипушкой.
+-- Гравипушка разрешена, кроме чужого принтера с защитой «Анкер».
 local function lockedFor(ply, ent)
-    local printer = getPrinter(ent)
-    return IsValid(printer) and printer:GetProtect() >= 2 and ply ~= printer:Getowning_ent()
+    return isPrinter(ent) and ent:GetProtect() >= 2 and ply ~= ent:Getowning_ent()
 end
 
 hook.Add("GravGunPickupAllowed", "NovaPrinters_WeaponRestriction", function(ply, ent)
-    local printer = getPrinter(ent)
-    if not IsValid(printer) then return end
+    if not isPrinter(ent) then return end
     if lockedFor(ply, ent) then return false end
     return true
 end)
