@@ -50,6 +50,7 @@ function ENT:Initialize()
 
     -- Скрытый prop отвечает за столкновения; видимый SENT следует за ним.
     body:SetNoDraw(true)
+    self:SetSkin(skin)
     self:SetParent(body)
     self:SetLocalPos(vector_origin)
     self:SetLocalAngles(angle_zero)
