@@ -11,22 +11,35 @@ end
 -- Кадр анимации считаем на клиенте: "init" после спавна, затем "print" или "idle"
 function ENT:Animate(working)
     local age = CurTime() - self:GetBootTime()
-    local name, cycle = "idle", 0
+    local name = "idle"
+
     if age < self.BootDuration then
-        name, cycle = "init", math.Clamp(age / self.BootDuration, 0, 1)
+        name = "init"
     elseif working then
-        name, cycle = "print", (CurTime() / 2) % 1
+        name = "print"
     end
-    self:SetSequence(self:LookupSequence(name))
-    self:SetCycle(cycle)
+
+    -- Не перезапускаем последовательность каждый кадр: модель должна
+    -- проигрывать штатную анимацию непрерывно, а не дёргаться в первом кадре.
+    if self.NPActiveSequence ~= name then
+        local sequence = self:LookupSequence(name)
+        if sequence and sequence >= 0 then
+            self.NPActiveSequence = name
+            self:ResetSequence(sequence)
+            self:SetPlaybackRate(1)
+            self:SetCycle(0)
+        end
+    end
+
+    self:FrameAdvance(FrameTime())
     self:InvalidateBoneCache()
 end
 
 local BOOT_LINES = { "Проверка системы...", "Подача охлаждения...", "Заправка краски...", "Запуск печати..." }
 
 local function bar(x, y, w, label, value, col)
-    draw.SimpleText(label, "NP3D_Small", x, y, Color(150, 160, 175))
-    draw.RoundedBox(4, x, y + 24, w, 10, Color(35, 40, 52))
+    draw.SimpleText(label, "NP3D_Small", x, y, Color(137, 143, 153))
+    draw.RoundedBox(4, x, y + 24, w, 10, Color(38, 40, 46))
     draw.RoundedBox(4, x, y + 24, w * math.Clamp(value / 100, 0, 1), 10, col)
 end
 
@@ -35,10 +48,10 @@ function ENT:Draw()
     if not tier then return end
 
     local cfg = NovaPrinters.Config
-    local status, statusCol = "ПЕЧАТАЕТ", Color(70, 230, 130)
-    if self:GetPaper() < cfg.PaperUse then status, statusCol = "НЕТ БУМАГИ", Color(255, 90, 90)
+    local status, statusCol = "ПЕЧАТАЕТ", Color(92, 176, 122)
+    if self:GetPaper() < cfg.PaperUse then status, statusCol = "НЕТ БУМАГИ", Color(190, 92, 86)
     elseif self:GetInk() < cfg.InkUse then status, statusCol = "НЕТ КРАСКИ", Color(255, 90, 90)
-    elseif self:GetMoney() >= NovaPrinters.Capacity(self) then status, statusCol = "ХРАНИЛИЩЕ ПОЛНО", Color(255, 200, 60)
+    elseif self:GetMoney() >= NovaPrinters.Capacity(self) then status, statusCol = "ХРАНИЛИЩЕ ПОЛНО", Color(190, 158, 82)
     elseif self:GetCoolant() <= 0 then status, statusCol = "ПЕРЕГРЕВ!", Color(255, 90, 90) end
 
     self:Animate(status == "ПЕЧАТАЕТ" or status == "ПЕРЕГРЕВ!")
@@ -69,8 +82,8 @@ function ENT:Draw()
         draw.SimpleText(DarkRP.formatMoney(self:GetMoney()), "NP3D_Big", 200, 38, color_white, TEXT_ALIGN_CENTER)
         draw.SimpleText(status, "NP3D_Small", 200, 106, statusCol, TEXT_ALIGN_CENTER)
         bar(14, 136, 114, "Бумага",  self:GetPaper(),   Color(230, 230, 220))
-        bar(143, 136, 114, "Краска", self:GetInk(),     Color(240, 60, 170))
-        bar(272, 136, 114, "Холод",  self:GetCoolant(), Color(60, 190, 255))
-        bar(14, 176, 372, "Температура", self:GetHeat(), Color(255, 140, 50))
+        bar(143, 136, 114, "Краска", self:GetInk(),     Color(174, 92, 132))
+        bar(272, 136, 114, "Холод",  self:GetCoolant(), Color(86, 145, 174))
+        bar(14, 176, 372, "Температура", self:GetHeat(), Color(183, 119, 72))
     cam.End3D2D()
 end
