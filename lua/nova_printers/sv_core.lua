@@ -93,21 +93,22 @@ hook.Add("PhysgunPickup", "NovaPrinters_WeaponRestriction", function(ply, ent)
     if IsValid(getPrinter(ent)) then return false end
 end)
 
-hook.Add("GravGunPickupAllowed", "NovaPrinters_WeaponRestriction", function(ply, ent)
-    if IsValid(getPrinter(ent)) then return true end
-end)
-
 -- Защита "Анкер": чужие не могут двигать принтер даже гравипушкой.
 local function lockedFor(ply, ent)
     local printer = getPrinter(ent)
     return IsValid(printer) and printer:GetProtect() >= 2 and ply ~= printer:Getowning_ent()
 end
 
-for _, name in ipairs({ "GravGunPickupAllowed", "GravGunPunt" }) do
-    hook.Add(name, "NovaPrinters_Anchor", function(ply, ent)
-        if lockedFor(ply, ent) then return false end
-    end)
-end
+hook.Add("GravGunPickupAllowed", "NovaPrinters_WeaponRestriction", function(ply, ent)
+    local printer = getPrinter(ent)
+    if not IsValid(printer) then return end
+    if lockedFor(ply, ent) then return false end
+    return true
+end)
+
+hook.Add("GravGunPunt", "NovaPrinters_Anchor", function(ply, ent)
+    if lockedFor(ply, ent) then return false end
+end)
 
 -- Принтеры нельзя прятать в карман
 hook.Add("canPocket", "NovaPrinters_NoPocket", function(_, ent)
